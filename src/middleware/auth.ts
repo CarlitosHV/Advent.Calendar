@@ -18,6 +18,7 @@ declare global {
 
 export function signToken(payload: AuthPayload): string {
   return jwt.sign(payload, env.JWT_SECRET, {
+    algorithm: "HS256",
     expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
   });
 }
@@ -32,10 +33,23 @@ export function requireAuth(
     next(new AppError(401, "Authentication required", "UNAUTHORIZED"));
     return;
   }
-  const token = header.slice("Bearer ".length);
+  const token = header.slice("Bearer ".length).trim();
+  if (!token) {
+    next(new AppError(401, "Authentication required", "UNAUTHORIZED"));
+    return;
+  }
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET) as AuthPayload;
-    req.auth = decoded;
+    const decoded = jwt.verify(token, env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    }) as AuthPayload;
+    if (!decoded.userId || !decoded.email) {
+      next(new AppError(401, "Invalid or expired token", "UNAUTHORIZED"));
+      return;
+    }
+    req.auth = {
+      userId: decoded.userId,
+      email: decoded.email,
+    };
     next();
   } catch {
     next(new AppError(401, "Invalid or expired token", "UNAUTHORIZED"));

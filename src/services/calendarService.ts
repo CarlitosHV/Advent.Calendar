@@ -15,6 +15,7 @@ import {
   todayInTimezone,
 } from "../utils/dates.js";
 import { AppError } from "../utils/errors.js";
+import { assertTimezone } from "../utils/validators.js";
 import { assertThemeExists } from "./themeService.js";
 
 type CreateInput = {
@@ -53,13 +54,14 @@ export async function createCalendar(input: CreateInput) {
   const startDate = assertDateString(input.startDate ?? range.startDate, "startDate");
   const endDate = assertDateString(input.endDate ?? range.endDate, "endDate");
   const doors = buildDoors(startDate, endDate);
+  const timezone = assertTimezone(input.timezone ?? "America/Mexico_City");
 
   return Calendar.create({
     ownerId: input.ownerId,
     themeSlug: input.themeSlug,
     title: input.title,
     recipientName: input.recipientName,
-    timezone: input.timezone ?? "America/Mexico_City",
+    timezone,
     startDate,
     endDate,
     status: "draft",
@@ -95,6 +97,9 @@ export async function updateCalendarMeta(
 ) {
   if (patch.themeSlug) {
     await assertThemeExists(patch.themeSlug);
+  }
+  if (patch.timezone) {
+    assertTimezone(patch.timezone);
   }
   const calendar = await Calendar.findOneAndUpdate(
     { _id: calendarId, ownerId },

@@ -2,11 +2,12 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 import request from "./smokeRequest.js";
 
 async function run() {
-  process.env.JWT_SECRET = "smoke-test-secret-key-32chars";
+  process.env.JWT_SECRET = "smoke-test-secret-key-32chars-min";
   process.env.JWT_EXPIRES_IN = "1d";
   process.env.CORS_ORIGIN = "http://localhost:5173";
   process.env.NODE_ENV = "test";
   process.env.PORT = "4000";
+  process.env.TRUST_PROXY = "false";
 
   const mongo = await MongoMemoryServer.create();
   process.env.MONGODB_URI = mongo.getUri();
@@ -21,7 +22,7 @@ async function run() {
 
   const register = await request(app).post("/api/auth/register", {
     email: "creador@example.com",
-    password: "password123",
+    password: "password1234",
     name: "Carlitos",
   });
   assert(register.status === 201, `register failed: ${register.status}`);

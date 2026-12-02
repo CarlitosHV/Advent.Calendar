@@ -3,6 +3,7 @@ import { customAlphabet } from "nanoid";
 
 const generateCode = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 8);
 const generateSlug = customAlphabet("abcdefghijklmnopqrstuvwxyz0123456789", 10);
+const BCRYPT_ROUNDS = 12;
 
 export function createAccessCode(): string {
   return generateCode();
@@ -13,7 +14,7 @@ export function createShareSlug(): string {
 }
 
 export async function hashAccessCode(code: string): Promise<string> {
-  return bcrypt.hash(code.toUpperCase(), 10);
+  return bcrypt.hash(code.toUpperCase(), BCRYPT_ROUNDS);
 }
 
 export async function verifyAccessCode(
